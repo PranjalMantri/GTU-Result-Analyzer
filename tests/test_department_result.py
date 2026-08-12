@@ -1,8 +1,5 @@
 """
-Tests for DepartmentResultAnalysis.
-
-All tests run without launching the GUI - they operate directly on
-the analysis class and a pandas DataFrame.
+Tests for DepartmentResultAnalysis (Department-wise Result).
 """
 
 from __future__ import annotations
@@ -15,214 +12,157 @@ from app.analysis.base import AnalysisResult
 from app.utils.errors import AnalysisError
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
 def _make_df(rows: list[dict]) -> pd.DataFrame:
     """Convenience factory for test DataFrames."""
     return pd.DataFrame(rows)
 
 
-def _run(rows: list[dict]) -> AnalysisResult:
+def _run(rows: list[dict], department: str) -> AnalysisResult:
     """Shortcut: build DataFrame, run analysis, return result."""
-    return DepartmentResultAnalysis().run(_make_df(rows))
+    return DepartmentResultAnalysis().run(_make_df(rows), options={"department": department})
 
 
-def _result_row(result: AnalysisResult, department: str) -> list:
-    """Find the result row for a given department name."""
+def _result_row(result: AnalysisResult, subject_code: str) -> list:
+    """Find the result row for a given subject code."""
     for row in result.rows:
-        if row[0] == department:
+        if row[1] == subject_code:
             return row
-    raise KeyError(f"Department '{department}' not found in result rows")
+    raise KeyError(f"Subject '{subject_code}' not found in result rows")
 
 
 # ---------------------------------------------------------------------------
-# Test: Normal department-wise result
+# Test: Normal subject-wise result for selected department
 # ---------------------------------------------------------------------------
 
-def test_normal_department_result() -> None:
-    """Standard case: two departments with mixed PASS/FAIL results."""
+def test_normal_department_subject_result() -> None:
+    """Standard case: computes stats for subjects within selected department."""
     rows = [
-        {"BR_NAME": "CS", "RESULT": "PASS"},
-        {"BR_NAME": "CS", "RESULT": "PASS"},
-        {"BR_NAME": "CS", "RESULT": "FAIL"},
-        {"BR_NAME": "IT", "RESULT": "PASS"},
-        {"BR_NAME": "IT", "RESULT": "FAIL"},
+        # CS department students
+        {
+            "BR_NAME": "CS",
+            "SUB1": "3160001",
+            "SUB1NA": "Subject A",
+            "SUB1GR": "AA",
+            "SUB2": "3160002",
+            "SUB2NA": "Subject B",
+            "SUB2GR": "FF",
+        },
+        {
+            "BR_NAME": "CS",
+            "SUB1": "3160001",
+            "SUB1NA": "Subject A",
+            "SUB1GR": "BC",
+            "SUB2": "3160002",
+            "SUB2NA": "Subject B",
+            "SUB2GR": "CD",
+        },
+        # IT department student (should be excluded)
+        {
+            "BR_NAME": "IT",
+            "SUB1": "3160001",
+            "SUB1NA": "Subject A",
+            "SUB1GR": "FF",
+            "SUB2": "3160002",
+            "SUB2NA": "Subject B",
+            "SUB2GR": "AA",
+        },
     ]
-    result = _run(rows)
 
+    result = _run(rows, "CS")
+
+    # Only CS department data should be counted
     assert len(result.rows) == 2
     assert result.columns == [
-        "Department Name", "Total Students", "Pass", "Fail", "Pass Percentage"
+        "Subject Name", "Subject Code", "Total Students", "Pass", "Fail", "Pass Percentage"
     ]
 
-    cs = _result_row(result, "CS")
-    assert cs[1] == 3   # total
-    assert cs[2] == 2   # pass
-    assert cs[3] == 1   # fail
-    assert cs[4] == pytest.approx(66.67, abs=0.01)
+    # Check Subject A (3160001) in CS: 2 students, both passed (AA, BC)
+    sub_a = _result_row(result, "3160001")
+    assert sub_a[0] == "Subject A"
+    assert sub_a[2] == 2  # Total
+    assert sub_a[3] == 2  # Pass
+    assert sub_a[4] == 0  # Fail
+    assert sub_a[5] == pytest.approx(100.0)
 
-    it = _result_row(result, "IT")
-    assert it[1] == 2
-    assert it[2] == 1
-    assert it[3] == 1
-    assert it[4] == pytest.approx(50.00, abs=0.01)
+    # Check Subject B (3160002) in CS: 2 students, 1 pass (CD), 1 fail (FF)
+    sub_b = _result_row(result, "3160002")
+    assert sub_b[0] == "Subject B"
+    assert sub_b[2] == 2  # Total
+    assert sub_b[3] == 1  # Pass
+    assert sub_b[4] == 1  # Fail
+    assert sub_b[5] == pytest.approx(50.0)
 
 
 # ---------------------------------------------------------------------------
-# Test: Department with only PASS students
+# Test: Code cleaning (float string formatting)
 # ---------------------------------------------------------------------------
 
-def test_all_pass_department() -> None:
-    """All students pass → pass percentage = 100.00, fail = 0."""
+def test_code_cleaning_and_whitespace() -> None:
+    """Subject code ending in .0 must be cleaned, whitespace stripped."""
     rows = [
-        {"BR_NAME": "MECH", "RESULT": "PASS"},
-        {"BR_NAME": "MECH", "RESULT": "PASS"},
-        {"BR_NAME": "MECH", "RESULT": "PASS"},
+        {
+            "BR_NAME": "CS",
+            "SUB1": " 3160001.0 ",
+            "SUB1NA": " Subject A ",
+            "SUB1GR": " AA ",
+        }
     ]
-    result = _run(rows)
-
-    row = _result_row(result, "MECH")
-    assert row[1] == 3
-    assert row[2] == 3
-    assert row[3] == 0
-    assert row[4] == pytest.approx(100.00)
-
-
-# ---------------------------------------------------------------------------
-# Test: Department with only FAIL students
-# ---------------------------------------------------------------------------
-
-def test_all_fail_department() -> None:
-    """All students fail → pass percentage = 0.00, pass = 0."""
-    rows = [
-        {"BR_NAME": "CIVIL", "RESULT": "FAIL"},
-        {"BR_NAME": "CIVIL", "RESULT": "FAIL"},
-    ]
-    result = _run(rows)
-
-    row = _result_row(result, "CIVIL")
-    assert row[1] == 2
-    assert row[2] == 0
-    assert row[3] == 2
-    assert row[4] == pytest.approx(0.00)
-
-
-# ---------------------------------------------------------------------------
-# Test: Multiple departments
-# ---------------------------------------------------------------------------
-
-def test_multiple_departments_sorted() -> None:
-    """Results must be sorted alphabetically by department name."""
-    rows = [
-        {"BR_NAME": "MECH", "RESULT": "PASS"},
-        {"BR_NAME": "CS",   "RESULT": "FAIL"},
-        {"BR_NAME": "IT",   "RESULT": "PASS"},
-        {"BR_NAME": "EC",   "RESULT": "FAIL"},
-    ]
-    result = _run(rows)
-
-    dept_names = [row[0] for row in result.rows]
-    assert dept_names == sorted(dept_names), "Departments must be sorted A→Z"
-    assert len(result.rows) == 4
-
-
-# ---------------------------------------------------------------------------
-# Test: Unexpected RESULT values are not counted as pass or fail
-# ---------------------------------------------------------------------------
-
-def test_unexpected_result_values_not_counted() -> None:
-    """WITHHELD / UFM rows must not be counted as PASS or FAIL."""
-    rows = [
-        {"BR_NAME": "CS", "RESULT": "PASS"},
-        {"BR_NAME": "CS", "RESULT": "WITHHELD"},
-        {"BR_NAME": "CS", "RESULT": "UFM"},
-    ]
-    result = _run(rows)
-
-    row = _result_row(result, "CS")
-    assert row[1] == 3    # 3 students total
-    assert row[2] == 1    # 1 PASS
-    assert row[3] == 0    # 0 FAIL  (WITHHELD / UFM are neither)
-    # Pass percentage is based on total students in the department
-    assert row[4] == pytest.approx(1 / 3 * 100, abs=0.01)
-
-
-# ---------------------------------------------------------------------------
-# Test: Missing required columns raise AnalysisError
-# ---------------------------------------------------------------------------
-
-def test_missing_br_name_column() -> None:
-    """Missing BR_NAME → AnalysisError."""
-    df = pd.DataFrame([{"RESULT": "PASS"}])
-    with pytest.raises(AnalysisError, match="BR_NAME"):
-        DepartmentResultAnalysis().run(df)
-
-
-def test_missing_result_column() -> None:
-    """Missing RESULT → AnalysisError."""
-    df = pd.DataFrame([{"BR_NAME": "CS"}])
-    with pytest.raises(AnalysisError, match="RESULT"):
-        DepartmentResultAnalysis().run(df)
-
-
-# ---------------------------------------------------------------------------
-# Test: Empty DataFrame raises AnalysisError
-# ---------------------------------------------------------------------------
-
-def test_empty_dataframe() -> None:
-    """Empty DataFrame → AnalysisError."""
-    df = pd.DataFrame(columns=["BR_NAME", "RESULT"])
-    with pytest.raises(AnalysisError, match="empty"):
-        DepartmentResultAnalysis().run(df)
-
-
-# ---------------------------------------------------------------------------
-# Test: Result contains AnalysisResult with correct schema
-# ---------------------------------------------------------------------------
-
-def test_result_schema() -> None:
-    """AnalysisResult must have the correct columns and a non-empty title."""
-    rows = [{"BR_NAME": "CS", "RESULT": "PASS"}]
-    result = _run(rows)
-
-    assert isinstance(result, AnalysisResult)
-    assert result.title == "Department-wise Result"
-    assert len(result.columns) == 5
-    assert not result.is_empty()
-
-
-# ---------------------------------------------------------------------------
-# Test: Whitespace is stripped from BR_NAME and RESULT
-# ---------------------------------------------------------------------------
-
-def test_whitespace_stripping() -> None:
-    """Leading/trailing whitespace in BR_NAME and RESULT must be stripped."""
-    rows = [
-        {"BR_NAME": "  CS  ", "RESULT": "  PASS  "},
-        {"BR_NAME": "CS",     "RESULT": "FAIL"},
-    ]
-    result = _run(rows)
-
-    # Both rows belong to the same department after stripping
+    result = _run(rows, "CS")
     assert len(result.rows) == 1
     row = result.rows[0]
-    assert row[0] == "CS"
-    assert row[2] == 1  # 1 PASS
-    assert row[3] == 1  # 1 FAIL
+    assert row[0] == "Subject A"
+    assert row[1] == "3160001"
+    assert row[3] == 1
+    assert row[4] == 0
 
 
 # ---------------------------------------------------------------------------
-# Test: to_dataframe() conversion
+# Test: Department not selected raises AnalysisError
 # ---------------------------------------------------------------------------
 
-def test_to_dataframe() -> None:
-    """AnalysisResult.to_dataframe() must produce a valid DataFrame."""
-    rows = [{"BR_NAME": "CS", "RESULT": "PASS"}]
-    result = _run(rows)
-    df = result.to_dataframe()
+def test_no_department_selected_raises_error() -> None:
+    """If department option is missing or empty, raises AnalysisError."""
+    df = _make_df([{"BR_NAME": "CS", "SUB1": "123", "SUB1NA": "A", "SUB1GR": "AA"}])
+    analysis = DepartmentResultAnalysis()
 
-    assert isinstance(df, pd.DataFrame)
-    assert list(df.columns) == result.columns
-    assert len(df) == len(result.rows)
+    with pytest.raises(AnalysisError, match="requires a department selection"):
+        analysis.run(df, options=None)
+
+    with pytest.raises(AnalysisError, match="No department was selected"):
+        analysis.run(df, options={"department": ""})
+
+
+# ---------------------------------------------------------------------------
+# Test: Missing required columns / Empty DataFrame
+# ---------------------------------------------------------------------------
+
+def test_missing_required_columns() -> None:
+    """Missing BR_NAME column raises AnalysisError."""
+    df = _make_df([{"SUB1": "123", "SUB1NA": "A", "SUB1GR": "AA"}])
+    analysis = DepartmentResultAnalysis()
+
+    with pytest.raises(AnalysisError, match="BR_NAME"):
+        analysis.run(df, options={"department": "CS"})
+
+
+def test_empty_dataframe() -> None:
+    """Empty DataFrame raises AnalysisError."""
+    df = pd.DataFrame(columns=["BR_NAME", "SUB1", "SUB1NA", "SUB1GR"])
+    analysis = DepartmentResultAnalysis()
+
+    with pytest.raises(AnalysisError, match="empty"):
+        analysis.run(df, options={"department": "CS"})
+
+
+# ---------------------------------------------------------------------------
+# Test: No subject columns found in dataset
+# ---------------------------------------------------------------------------
+
+def test_no_subject_columns_raises_error() -> None:
+    """If dataset lacks SUBn, SUBnNA, or SUBnGR columns, raises AnalysisError."""
+    # Only BR_NAME is present, no subject columns
+    df = _make_df([{"BR_NAME": "CS"}])
+    analysis = DepartmentResultAnalysis()
+
+    with pytest.raises(AnalysisError, match="No subject columns"):
+        analysis.run(df, options={"department": "CS"})

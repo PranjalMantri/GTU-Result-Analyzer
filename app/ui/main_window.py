@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+import re
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
@@ -36,9 +37,11 @@ from app.data.validator import (
     validate_required_columns,
 )
 from app.export.excel import export_to_excel
+from app.utils.constants import COL_BR_NAME
 from app.utils.errors import AnalysisError, ExportError, FileLoadError
 
 from .analysis_selector import AnalysisSelector
+from .department_selector import DepartmentSelector
 from .file_selector import FileSelector
 from .results_view import ResultsView
 
@@ -285,6 +288,11 @@ class MainWindow(QMainWindow):
 
         available_analyses = get_available_analyses()
         self._analysis_selector = AnalysisSelector(available_analyses)
+        self._analysis_selector.selection_changed.connect(self._on_analysis_changed)
+
+        self._department_selector = DepartmentSelector()
+        if available_analyses:
+            self._on_analysis_changed(available_analyses[0])
 
         self._run_button = QPushButton("▶  Run Analysis")
         self._run_button.setObjectName("runButton")
@@ -322,10 +330,18 @@ class MainWindow(QMainWindow):
         content.setContentsMargins(20, 16, 20, 16)
 
         # Top row: file + analysis side by side
+        # Top row: file + analysis / department selectors side by side
         top_row = QHBoxLayout()
         top_row.setSpacing(14)
         top_row.addWidget(self._file_selector, stretch=2)
-        top_row.addWidget(self._analysis_selector, stretch=1)
+
+        selectors_layout = QVBoxLayout()
+        selectors_layout.setSpacing(10)
+        selectors_layout.addWidget(self._analysis_selector)
+        selectors_layout.addWidget(self._department_selector)
+        selectors_layout.addStretch()
+
+        top_row.addLayout(selectors_layout, stretch=1)
         content.addLayout(top_row)
 
         # Run button row
@@ -413,10 +429,27 @@ class MainWindow(QMainWindow):
         self._results_view.clear()
         self._export_button.setEnabled(False)
         self._current_analysis_result = None
+
+        df = lr.dataframe
+        if COL_BR_NAME in df.columns:
+            depts = sorted(df[COL_BR_NAME].dropna().astype(str).str.strip().unique())
+            self._department_selector.set_departments(depts)
+        else:
+            self._department_selector.set_departments([])
+
         self._set_status(
             f"Loaded: {Path(path).name}  ·  {lr.row_count:,} rows  ·  "
             f"{lr.column_count:,} columns  ·  format: {lr.detected_format}"
         )
+
+    def _on_analysis_changed(self, analysis_name: str) -> None:
+        try:
+            analysis = get_analysis(analysis_name)
+            requires_dept = analysis.requires_department
+        except Exception:
+            requires_dept = False
+
+        self._department_selector.setVisible(requires_dept)
 
     def _on_run_clicked(self) -> None:
         if self._load_result is None:
@@ -458,9 +491,20 @@ class MainWindow(QMainWindow):
                 if not proceed:
                     return
 
+        options = {}
+        if analysis.requires_department:
+            dept = self._department_selector.selected_department
+            if not dept:
+                self._show_error(
+                    "No Department Selected",
+                    "Please select a department from the dropdown before running this analysis."
+                )
+                return
+            options["department"] = dept
+
         self._set_status("Running analysis…")
         try:
-            result = analysis.run(df, options={})
+            result = analysis.run(df, options=options)
         except AnalysisError as exc:
             self._show_error("Analysis Failed", str(exc))
             self._set_status("Analysis failed.")
@@ -478,8 +522,9 @@ class MainWindow(QMainWindow):
         self._current_analysis_result = result
         self._results_view.show_result(result)
         self._export_button.setEnabled(not result.is_empty())
+        unit = "subject(s)" if analysis.requires_department else "department(s)"
         self._set_status(
-            f"Analysis complete: {result.title}  ·  {len(result.rows)} department(s)"
+            f"Analysis complete: {result.title}  ·  {len(result.rows)} {unit}"
         )
 
     def _on_export_clicked(self) -> None:
@@ -516,7 +561,21 @@ class MainWindow(QMainWindow):
 
     def _suggested_export_filename(self) -> str:
         analysis_name = self._analysis_selector.selected_analysis or "analysis_result"
-        safe_name = analysis_name.lower().replace(" ", "_").replace("-", "_")
+        
+        try:
+            analysis = get_analysis(analysis_name)
+            requires_dept = analysis.requires_department
+        except Exception:
+            requires_dept = False
+
+        if requires_dept:
+            dept_name = self._department_selector.selected_department or "department"
+            clean_dept = re.sub(r"[^a-z0-9]", "_", dept_name.lower())
+            clean_dept = re.sub(r"_+", "_", clean_dept).strip("_")
+            safe_name = f"{clean_dept}_pass_result"
+        else:
+            safe_name = re.sub(r"[^a-z0-9]", "_", analysis_name.lower())
+            safe_name = re.sub(r"_+", "_", safe_name).strip("_")
         
         downloads_dir = Path.home() / "Downloads"
         if not downloads_dir.exists():
