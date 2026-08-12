@@ -49,142 +49,149 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 _APP_STYLE = """
 QMainWindow, QWidget#centralWidget {
-    background-color: #1a1a2e;
+    background-color: #f8fafc;
 }
 
 /* Group boxes */
 QGroupBox {
-    background-color: #16213e;
-    border: 1px solid #0f3460;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
     margin-top: 14px;
-    padding: 12px 10px 10px 10px;
-    color: #e0e0e0;
+    padding: 16px 12px 12px 12px;
+    color: #475569;
     font-size: 11px;
     font-weight: bold;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
 }
 QGroupBox::title {
     subcontrol-origin: margin;
     left: 12px;
-    top: -2px;
+    top: -4px;
     padding: 0 6px;
-    color: #e94560;
+    color: #0f172a;
     font-size: 11px;
     font-weight: bold;
 }
 
 /* Labels inside group boxes */
 QLabel {
-    color: #c0c0c0;
-    font-size: 12px;
+    color: #334155;
+    font-size: 13px;
 }
 
 /* Combo box */
 QComboBox {
-    background-color: #0f3460;
-    color: #e0e0e0;
-    border: 1px solid #e94560;
-    border-radius: 5px;
-    padding: 6px 10px;
-    font-size: 12px;
-    min-height: 28px;
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    min-height: 32px;
 }
 QComboBox:hover {
-    border-color: #ff6b6b;
+    border-color: #94a3b8;
+}
+QComboBox:focus {
+    border-color: #2563eb;
 }
 QComboBox::drop-down {
     border: none;
-    width: 24px;
+    width: 28px;
 }
 QComboBox QAbstractItemView {
-    background-color: #16213e;
-    color: #e0e0e0;
-    border: 1px solid #0f3460;
-    selection-background-color: #e94560;
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    selection-background-color: #eff6ff;
+    selection-color: #2563eb;
 }
 
 /* Primary buttons (Run Analysis) */
 QPushButton#runButton {
-    background-color: #e94560;
+    background-color: #2563eb;
     color: #ffffff;
     border: none;
     border-radius: 6px;
-    padding: 9px 28px;
+    padding: 10px 28px;
     font-size: 13px;
     font-weight: bold;
     min-width: 140px;
 }
 QPushButton#runButton:hover {
-    background-color: #ff6b6b;
+    background-color: #1d4ed8;
 }
 QPushButton#runButton:pressed {
-    background-color: #c73652;
+    background-color: #1e40af;
 }
 QPushButton#runButton:disabled {
-    background-color: #4a4a6a;
-    color: #888;
+    background-color: #e2e8f0;
+    color: #94a3b8;
 }
 
 /* Secondary button (Download Excel) */
 QPushButton#exportButton {
-    background-color: #0f3460;
-    color: #e0e0e0;
-    border: 1px solid #e94560;
+    background-color: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
-    padding: 8px 24px;
+    padding: 9px 24px;
     font-size: 13px;
     font-weight: bold;
     min-width: 140px;
 }
 QPushButton#exportButton:hover {
-    background-color: #1a4a80;
-    color: #ffffff;
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-color: #94a3b8;
 }
 QPushButton#exportButton:pressed {
-    background-color: #0a2540;
+    background-color: #f1f5f9;
 }
 QPushButton#exportButton:disabled {
-    background-color: #1a1a2e;
-    color: #555;
-    border-color: #333;
+    background-color: #ffffff;
+    color: #cbd5e1;
+    border-color: #f1f5f9;
 }
 
 /* Browse button inside FileSelector */
 QPushButton {
-    background-color: #0f3460;
-    color: #e0e0e0;
-    border: 1px solid #e94560;
-    border-radius: 5px;
+    background-color: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
     padding: 6px 16px;
-    font-size: 12px;
+    font-size: 13px;
 }
 QPushButton:hover {
-    background-color: #1a4a80;
-    color: #ffffff;
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-color: #94a3b8;
 }
 QPushButton:pressed {
-    background-color: #0a2540;
+    background-color: #f1f5f9;
 }
 
 /* Table */
 QTableView {
-    background-color: #0d1b2a;
-    color: #e0e0e0;
-    gridline-color: #1e3a5f;
-    border: none;
-    border-radius: 4px;
-    selection-background-color: #e94560;
-    selection-color: #ffffff;
-    alternate-background-color: #121f30;
-    font-size: 12px;
+    background-color: #ffffff;
+    color: #334155;
+    gridline-color: #e2e8f0;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    selection-background-color: #eff6ff;
+    selection-color: #2563eb;
+    alternate-background-color: #f8fafc;
+    font-size: 13px;
 }
 QHeaderView::section {
-    background-color: #0f3460;
-    color: #ffffff;
-    padding: 8px 4px;
+    background-color: #f1f5f9;
+    color: #475569;
+    padding: 10px 6px;
     border: none;
-    border-right: 1px solid #1e3a5f;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
     font-weight: bold;
     font-size: 12px;
 }
@@ -194,37 +201,64 @@ QHeaderView::section:last {
 
 /* Scroll bars */
 QScrollBar:vertical {
-    background: #16213e;
+    background: #f1f5f9;
     width: 8px;
     border-radius: 4px;
 }
 QScrollBar::handle:vertical {
-    background: #0f3460;
+    background: #cbd5e1;
     border-radius: 4px;
     min-height: 20px;
 }
 QScrollBar::handle:vertical:hover {
-    background: #e94560;
+    background: #94a3b8;
 }
 QScrollBar:horizontal {
-    background: #16213e;
+    background: #f1f5f9;
     height: 8px;
     border-radius: 4px;
 }
 QScrollBar::handle:horizontal {
-    background: #0f3460;
+    background: #cbd5e1;
     border-radius: 4px;
     min-width: 20px;
 }
 QScrollBar::handle:horizontal:hover {
-    background: #e94560;
+    background: #94a3b8;
 }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 
+/* QMessageBox / Error & Dialog Dialogs */
+QMessageBox {
+    background-color: #ffffff;
+}
+QMessageBox QLabel {
+    color: #1e293b;
+    font-size: 13px;
+}
+QMessageBox QPushButton {
+    background-color: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 80px;
+}
+QMessageBox QPushButton:hover {
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+QMessageBox QPushButton:pressed {
+    background-color: #f1f5f9;
+}
+
 /* Status / info bar */
 QLabel#statusLabel {
-    color: #888;
-    font-size: 11px;
+    color: #64748b;
+    font-size: 12px;
     padding: 2px 4px;
 }
 """
@@ -314,26 +348,25 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
     def _build_header(self) -> QWidget:
-        """Build the dark title bar at the top."""
+        """Build the clean light title bar at the top."""
         header = QWidget()
         header.setFixedHeight(56)
         header.setStyleSheet(
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-            " stop:0 #0f3460, stop:1 #1a1a2e);"
-            " border-bottom: 2px solid #e94560;"
+            "background-color: #ffffff;"
+            " border-bottom: 1px solid #e2e8f0;"
         )
         layout = QHBoxLayout(header)
         layout.setContentsMargins(20, 0, 20, 0)
 
         title = QLabel("🎓  Student Result Analyzer")
         font = QFont()
-        font.setPointSize(15)
+        font.setPointSize(14)
         font.setBold(True)
         title.setFont(font)
-        title.setStyleSheet("color: #ffffff; letter-spacing: 1px;")
+        title.setStyleSheet("color: #0f172a; letter-spacing: 0.5px;")
 
-        subtitle = QLabel("Department-wise Analysis Platform")
-        subtitle.setStyleSheet("color: #aaa; font-size: 11px;")
+        subtitle = QLabel("Result Analysis Platform")
+        subtitle.setStyleSheet("color: #64748b; font-size: 11px;")
         subtitle.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
 
         layout.addWidget(title)
@@ -349,9 +382,12 @@ class MainWindow(QMainWindow):
             self._load_result = load_result_file(path)
         except FileLoadError as exc:
             self._load_result = None
-            self._show_error("Could Not Load File", str(exc))
+            self._show_error(
+                "Could Not Load File",
+                f"{exc}\n\nPlease select the correct file and try again.",
+            )
             self._run_button.setEnabled(False)
-            self._set_status("File could not be loaded.")
+            self._set_status("File could not be loaded. Please upload the correct file.")
             return
         except Exception:  # noqa: BLE001 - unexpected bug, log full details
             logger.exception("Unexpected error loading file '%s'", path)
@@ -402,7 +438,10 @@ class MainWindow(QMainWindow):
 
         validation = validate_required_columns(df, analysis.required_columns)
         if not validation.is_valid:
-            self._show_error("Missing Required Columns", validation.error_message())
+            self._show_error(
+                "Missing Required Columns",
+                f"{validation.error_message()}\n\nPlease upload the correct file containing the required columns.",
+            )
             return
 
         # Result-status sanity check is specific to analyses that use RESULT,
@@ -478,7 +517,12 @@ class MainWindow(QMainWindow):
     def _suggested_export_filename(self) -> str:
         analysis_name = self._analysis_selector.selected_analysis or "analysis_result"
         safe_name = analysis_name.lower().replace(" ", "_").replace("-", "_")
-        return str(Path.cwd() / f"{safe_name}.xlsx")
+        
+        downloads_dir = Path.home() / "Downloads"
+        if not downloads_dir.exists():
+            downloads_dir = Path.home()
+            
+        return str(downloads_dir / f"{safe_name}.xlsx")
 
     def _set_status(self, message: str) -> None:
         self._status_label.setText(message)

@@ -1,2 +1,12 @@
 2026-08-12 21:58:07,865 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\6th sem result data.xls' as detected format 'html-table'
 2026-08-12 21:58:08,997 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)
+2026-08-12 22:03:49,649 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\pass-fail data.xls' as detected format 'html-table'
+2026-08-12 22:03:49,667 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/pass-fail data.xls': 12 rows, 6 columns (format=html-table)
+2026-08-12 22:03:57,210 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\6th sem result data.xls' as detected format 'html-table'
+2026-08-12 22:03:58,205 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)
+2026-08-12 22:05:23,977 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\pass-fail data.xls' as detected format 'html-table'
+2026-08-12 22:05:23,989 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/pass-fail data.xls': 12 rows, 6 columns (format=html-table)
+2026-08-12 22:06:45,900 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\pass-fail data.xls' as detected format 'html-table'
+2026-08-12 22:06:45,914 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/pass-fail data.xls': 12 rows, 6 columns (format=html-table)
+2026-08-12 22:06:49,765 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\6th sem result data.xls' as detected format 'html-table'
+2026-08-12 22:06:50,785 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)

@@ -28,7 +28,7 @@ class FileSelector(QGroupBox):
         self._selected_path: str | None = None
 
         self._path_label = QLabel(_PLACEHOLDER_TEXT)
-        self._path_label.setStyleSheet("color: #888; padding: 4px;")
+        self._path_label.setStyleSheet("color: #94a3b8; padding: 4px;")
         self._path_label.setWordWrap(True)
 
         self._browse_button = QPushButton("Browse")
@@ -40,14 +40,16 @@ class FileSelector(QGroupBox):
         self.setLayout(layout)
 
     def _on_browse_clicked(self) -> None:
+        downloads_dir = Path.home() / "Downloads"
+        default_dir = str(downloads_dir) if downloads_dir.exists() else ""
         path, _ = QFileDialog.getOpenFileName(
-            self, "Select Result File", "", _FILE_FILTER
+            self, "Select Result File", default_dir, _FILE_FILTER
         )
         if not path:
             return
         self._selected_path = path
         self._path_label.setText(Path(path).name)
-        self._path_label.setStyleSheet("color: #e0e0e0; padding: 4px; font-weight: bold;")
+        self._path_label.setStyleSheet("color: #0f172a; padding: 4px; font-weight: 500;")
         self.file_selected.emit(path)
 
     @property
