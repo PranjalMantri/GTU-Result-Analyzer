@@ -9,10 +9,10 @@ from app.utils.errors import AnalysisError
 from app.analysis.base import Analysis, AnalysisResult, AnalysisSection, register_analysis
 
 COLUMN_RANK = "Rank"
-COLUMN_STUDENT_ID = "Student ID"
+COLUMN_ENROLL_NUMBER = "Enroll Number"
 COLUMN_STUDENT_NAME = "Student Name"
 
-COL_STUDENT_ID = "St_Id"
+COL_ENROLL_NUMBER = "EXAMNUMBER"
 COL_STUDENT_NAME = "name"
 
 TOP_N = 10
@@ -69,15 +69,15 @@ class DepartmentTopNAnalysis(Analysis):
                 f"No valid '{self.metric_column}' data found for department '{selected_dept}'."
             )
 
-        columns = [COLUMN_RANK, COLUMN_STUDENT_ID, COLUMN_STUDENT_NAME, self.metric_column]
+        columns = [COLUMN_RANK, COLUMN_ENROLL_NUMBER, COLUMN_STUDENT_NAME, self.metric_column]
 
         top = working.sort_values(self.metric_column, ascending=False).head(self.top_n)
 
         rows: list[list[Any]] = []
         for rank, (_, row) in enumerate(top.iterrows(), start=1):
-            student_id = _clean_text(row[COL_STUDENT_ID]) if COL_STUDENT_ID in data.columns else ""
+            enroll_number = _clean_text(row[COL_ENROLL_NUMBER]) if COL_ENROLL_NUMBER in data.columns else ""
             student_name = _clean_text(row[COL_STUDENT_NAME]) if COL_STUDENT_NAME in data.columns else ""
-            rows.append([rank, student_id, student_name, round(float(row[self.metric_column]), 2)])
+            rows.append([rank, enroll_number, student_name, round(float(row[self.metric_column]), 2)])
 
         if not rows:
             raise AnalysisError(

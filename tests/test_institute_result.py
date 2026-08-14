@@ -8,7 +8,7 @@ import pytest
 import pandas as pd
 
 from app.analysis.institute_result import InstituteResultAnalysis
-from app.analysis.base import AnalysisResult
+from app.analysis.base import AnalysisResult, AnalysisSection
 from app.utils.errors import AnalysisError
 
 
@@ -208,3 +208,18 @@ def test_whitespace_stripping() -> None:
     assert row[0] == "CS"
     assert row[2] == 1  # 1 PASS
     assert row[3] == 1  # 1 FAIL
+
+
+def test_result_row_count_for_multi_section_results() -> None:
+    """Multi-section results must expose a safe row count even when rows=None."""
+    result = AnalysisResult(
+        title="Department-wise Grade Analysis",
+        sections=[
+            AnalysisSection(title="CS", columns=["Assessment Type", "AA"], rows=[["Theory", 2]]),
+            AnalysisSection(title="IT", columns=["Assessment Type", "AA"], rows=[["Theory", 1], ["Practical", 2]]),
+        ],
+    )
+
+    assert result.rows is None
+    assert result.row_count == 3
+    assert result.is_empty() is False

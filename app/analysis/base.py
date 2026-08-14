@@ -73,10 +73,16 @@ class AnalysisResult:
         else:
             return pd.DataFrame(self.rows or [], columns=self.columns or [])
 
+    @property
+    def row_count(self) -> int:
+        if self.sections:
+            return sum(len(section.rows or []) for section in self.sections)
+        return len(self.rows or [])
+
     def is_empty(self) -> bool:
         if self.sections:
             return all(section.is_empty() for section in self.sections)
-        return len(self.rows or []) == 0
+        return self.row_count == 0
 
 
 class Analysis(ABC):

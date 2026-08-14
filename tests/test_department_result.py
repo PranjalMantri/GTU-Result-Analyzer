@@ -78,7 +78,7 @@ def test_normal_department_subject_result() -> None:
 
     # Check Subject A (3160001) in CS: 2 students, both passed (AA, BC)
     sub_a = _result_row(result, "3160001")
-    assert sub_a[0] == "Subject A"
+    assert sub_a[0] == "Subject A (3160001)"
     assert sub_a[2] == 2  # Total
     assert sub_a[3] == 2  # Pass
     assert sub_a[4] == 0  # Fail
@@ -86,7 +86,7 @@ def test_normal_department_subject_result() -> None:
 
     # Check Subject B (3160002) in CS: 2 students, 1 pass (CD), 1 fail (FF)
     sub_b = _result_row(result, "3160002")
-    assert sub_b[0] == "Subject B"
+    assert sub_b[0] == "Subject B (3160002)"
     assert sub_b[2] == 2  # Total
     assert sub_b[3] == 1  # Pass
     assert sub_b[4] == 1  # Fail
@@ -110,7 +110,7 @@ def test_code_cleaning_and_whitespace() -> None:
     result = _run(rows, "CS")
     assert len(result.rows) == 1
     row = result.rows[0]
-    assert row[0] == "Subject A"
+    assert row[0] == "Subject A (3160001)"
     assert row[1] == "3160001"
     assert row[3] == 1
     assert row[4] == 0

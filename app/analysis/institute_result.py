@@ -51,9 +51,10 @@ class InstituteResultAnalysis(Analysis):
         working[COL_RESULT] = working[COL_RESULT].astype(str).str.strip()
 
         rows: list[list[Any]] = []
-        # Sort by department name for stable, predictable output.
+        # Preserve a deterministic alphabetical order for department rows.
         for department_name, group in sorted(
-            working.groupby(COL_BR_NAME), key=lambda item: item[0]
+            working.groupby(COL_BR_NAME),
+            key=lambda item: item[0],
         ):
             total_students = len(group)
             pass_count = int((group[COL_RESULT] == RESULT_PASS).sum())

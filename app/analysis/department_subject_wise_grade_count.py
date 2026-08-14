@@ -9,6 +9,7 @@ from app.utils.errors import AnalysisError
 from app.analysis.base import Analysis, AnalysisResult, AnalysisSection, register_analysis
 
 COLUMN_ASSESSMENT_TYPE = "Assessment Type"
+COLUMN_TOTAL = "Total"
 
 # Display name -> column suffix. Order here also defines row order within
 # each subject's table. SUBxGR (overall grade) is deliberately omitted.
@@ -144,19 +145,20 @@ class DepartmentGradeAnalysis(Analysis):
                 # grade data at all: don't emit an empty table for it.
                 continue
 
-            columns = [COLUMN_ASSESSMENT_TYPE] + ordered_grades
+            columns = [COLUMN_ASSESSMENT_TYPE] + ordered_grades + [COLUMN_TOTAL]
             rows: list[list[Any]] = []
             for display, _suffix in ASSESSMENT_COMPONENTS:
                 if display not in components:
                     # Component not applicable/present for this subject.
                     continue
                 counts = components[display]
-                rows.append([display] + [counts.get(g, 0) for g in ordered_grades])
+                grade_counts = [counts.get(g, 0) for g in ordered_grades]
+                rows.append([display] + grade_counts + [sum(grade_counts)])
 
             if not rows:
                 continue
 
-            title = info["name"] or code
+            title = f"{info['name']} ({code})" if info["name"] else code
             sections.append(AnalysisSection(title=title, columns=columns, rows=rows))
 
         if not sections:

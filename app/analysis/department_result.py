@@ -116,12 +116,24 @@ class DepartmentResultAnalysis(Analysis):
                         subject_map[code_str]["fail"] += 1
 
         rows: list[list[Any]] = []
-        for code, stats in sorted(subject_map.items()):
+        for code, stats in sorted(
+            subject_map.items(),
+            key=lambda item: (
+                -(
+                    item[1]["pass"]
+                    / (item[1]["pass"] + item[1]["fail"])
+                    * 100
+                )
+                if (item[1]["pass"] + item[1]["fail"])
+                else 0
+            ),
+        ):
             total = stats["pass"] + stats["fail"]
             pass_percentage = (stats["pass"] / total * 100) if total else 0.0
+            subject_display_name = f"{stats['name']} ({code})" if stats["name"] else code
             rows.append(
                 [
-                    stats["name"],
+                    subject_display_name,
                     code,
                     total,
                     stats["pass"],

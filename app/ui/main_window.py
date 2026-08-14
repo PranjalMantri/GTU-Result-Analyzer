@@ -524,7 +524,7 @@ class MainWindow(QMainWindow):
         self._export_button.setEnabled(not result.is_empty())
         unit = "subject(s)" if analysis.requires_department else "department(s)"
         self._set_status(
-            f"Analysis complete: {result.title}  ·  {len(result.rows)} {unit}"
+            f"Analysis complete: {result.title}  ·  {result.row_count} {unit}"
         )
 
     def _on_export_clicked(self) -> None:
