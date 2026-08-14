@@ -20,7 +20,8 @@ from app.analysis.base import (
 # Import concrete analyses so they register themselves on package import.
 from app.analysis import institute_result  # noqa: F401
 from app.analysis import department_result  # noqa: F401
-from app.analysis import department_grade_count  # noqa: F401
+from app.analysis import department_subject_wise_grade_count  # noqa: F401
+from app.analysis import department_grade_count # noqa F401
 
 __all__ = [
     "Analysis",
