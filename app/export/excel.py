@@ -55,14 +55,28 @@ def export_to_excel(
 
     try:
         workbook = Workbook()
-        sheet = workbook.active
-        sheet.title = sheet_name[:31]
-
-        _write_header(sheet, result.columns)
-        _write_rows(sheet, result.columns, result.rows)
-        _autosize_columns(sheet, result.columns, result.rows)
-
-        sheet.freeze_panes = "A2"
+        
+        # Handle both single-table and multi-section formats
+        if result.sections:
+            # Multi-section: each section in its own worksheet
+            for idx, section in enumerate(result.sections):
+                if idx == 0:
+                    sheet = workbook.active
+                else:
+                    sheet = workbook.create_sheet()
+                sheet.title = (section.title[:31] if section.title else f"Sheet{idx+1}")
+                _write_header(sheet, section.columns)
+                _write_rows(sheet, section.columns, section.rows)
+                _autosize_columns(sheet, section.columns, section.rows)
+                sheet.freeze_panes = "A2"
+        else:
+            # Single-table format: write to default sheet
+            sheet = workbook.active
+            sheet.title = sheet_name[:31]
+            _write_header(sheet, result.columns or [])
+            _write_rows(sheet, result.columns or [], result.rows or [])
+            _autosize_columns(sheet, result.columns or [], result.rows or [])
+            sheet.freeze_panes = "A2"
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         workbook.save(output_path)

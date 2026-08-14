@@ -14,3 +14,9 @@
 2026-08-12 22:27:33,671 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)
 2026-08-12 22:36:03,106 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\6th sem result data.xls' as detected format 'html-table'
 2026-08-12 22:36:04,127 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)
+2026-08-14 12:34:01,851 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\6th sem result data.xls' as detected format 'html-table'
+2026-08-14 12:34:03,140 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)
+2026-08-14 12:35:38,474 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\6th sem result data.xls' as detected format 'html-table'
+2026-08-14 12:35:39,636 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)
+2026-08-14 12:39:05,568 [INFO] app.data.loader: Loading 'C:\Users\pranj\Downloads\6th sem result data.xls' as detected format 'html-table'
+2026-08-14 12:39:06,657 [INFO] app.ui.main_window: Loaded 'C:/Users/pranj/Downloads/6th sem result data.xls': 1144 rows, 249 columns (format=html-table)

@@ -21,17 +21,14 @@ from app.utils.errors import AnalysisError
 
 
 @dataclass
-class AnalysisResult:
-    """Format-agnostic result of running an analysis.
-
-    Deliberately simple (column headers + rows of already-formatted
-    values) so that both the GUI table and the Excel exporter can consume
-    it without knowing anything about pandas or the analysis internals.
+class AnalysisSection:
+    """A single table section within an analysis result.
+    
+    Used when an analysis produces multiple tables (e.g., one per subject).
     """
-
+    title: str
     columns: list[str]
     rows: list[list[Any]]
-    title: str = ""
 
     def to_dataframe(self) -> pd.DataFrame:
         """Convenience conversion, e.g. for the Excel exporter."""
@@ -39,6 +36,47 @@ class AnalysisResult:
 
     def is_empty(self) -> bool:
         return len(self.rows) == 0
+
+
+@dataclass
+class AnalysisResult:
+    """Format-agnostic result of running an analysis.
+
+    Deliberately simple (column headers + rows of already-formatted
+    values) so that both the GUI table and the Excel exporter can consume
+    it without knowing anything about pandas or the analysis internals.
+    
+    Supports two formats:
+    - Single table: columns + rows (backward compatible)
+    - Multiple tables: sections (one AnalysisSection per table)
+    """
+
+    title: str = ""
+    columns: list[str] | None = None
+    rows: list[list[Any]] | None = None
+    sections: list[AnalysisSection] | None = None
+
+    def to_dataframe(self) -> pd.DataFrame:
+        """Convenience conversion, e.g. for the Excel exporter.
+        
+        For multi-section results, combines all sections into a single DataFrame.
+        """
+        if self.sections:
+            # Combine all sections into one DataFrame
+            all_rows: list[list[Any]] = []
+            all_columns: list[str] | None = None
+            for section in self.sections:
+                if all_columns is None:
+                    all_columns = section.columns
+                all_rows.extend(section.rows)
+            return pd.DataFrame(all_rows, columns=all_columns)
+        else:
+            return pd.DataFrame(self.rows or [], columns=self.columns or [])
+
+    def is_empty(self) -> bool:
+        if self.sections:
+            return all(section.is_empty() for section in self.sections)
+        return len(self.rows or []) == 0
 
 
 class Analysis(ABC):

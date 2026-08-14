@@ -11,6 +11,7 @@ added - nothing else in the app needs to know about it.
 from app.analysis.base import (
     Analysis,
     AnalysisResult,
+    AnalysisSection,
     get_analysis,
     get_available_analyses,
     register_analysis,
@@ -19,10 +20,12 @@ from app.analysis.base import (
 # Import concrete analyses so they register themselves on package import.
 from app.analysis import institute_result  # noqa: F401
 from app.analysis import department_result  # noqa: F401
+from app.analysis import department_grade_count  # noqa: F401
 
 __all__ = [
     "Analysis",
     "AnalysisResult",
+    "AnalysisSection",
     "get_analysis",
     "get_available_analyses",
     "register_analysis",

@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.analysis import Analysis, AnalysisResult, get_analysis, get_available_analyses
+from app.analysis import AnalysisResult, get_analysis, get_available_analyses
 from app.data.loader import load_result_file
 from app.data.models import LoadResult
 from app.data.validator import (
